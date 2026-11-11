@@ -38,7 +38,6 @@ const paths = [
   ...texasCounties.map((county) => `/county/${county.slug}/sources`),
 ];
 
-const lastModified = new Date().toISOString().slice(0, 10);
 const document = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -46,7 +45,6 @@ const document = [
     [
       "  <url>",
       `    <loc>${canonicalOrigin}${path}</loc>`,
-      `    <lastmod>${lastModified}</lastmod>`,
       `    <changefreq>${path === "/" ? "hourly" : "weekly"}</changefreq>`,
       "  </url>",
     ].join("\n"),

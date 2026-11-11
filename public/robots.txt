@@ -1,8 +1,49 @@
-# TexasBusiness.News — https://texasbusiness.news
-# The site is served from several domains; texasbusiness.news is canonical.
-# Every page also declares <link rel="canonical"> pointing at that origin.
-
+# Preserve traditional search and AI search discovery, including their rendering assets.
 User-agent: *
 Allow: /
+Disallow: /*?*cursor=
+Disallow: /*?*offset=
+Disallow: /*?*topics=
+Disallow: /*?*regions=
+Disallow: /*?*counties=
 
+# Parallel supports Crawl-delay. Keep AI discovery at a polite request rate.
+User-agent: ShapBot
+Allow: /
+Disallow: /*?*cursor=
+Disallow: /*?*offset=
+Disallow: /*?*topics=
+Disallow: /*?*regions=
+Disallow: /*?*counties=
+Crawl-delay: 5
+
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Allow: /
+Disallow: /*?*cursor=
+Disallow: /*?*offset=
+Disallow: /*?*topics=
+Disallow: /*?*regions=
+Disallow: /*?*counties=
+Crawl-delay: 2
+
+# Training and bulk collection opt-outs. These rules are voluntary crawler policy.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: cohere-training-data-crawler
+User-agent: __usage_ai-training
+Disallow: /
+
+# Third-party SEO datasets are not search-engine discovery.
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: DotBot
+User-agent: MJ12bot
+Disallow: /
+
+# Google-Extended remains allowed: it combines Gemini grounding and training.
+# Revisit its separate training preference when Google supports it.
 Sitemap: https://texasbusiness.news/sitemap.xml
