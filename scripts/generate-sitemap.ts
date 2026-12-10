@@ -6,29 +6,12 @@ import { texasCounties } from "../src/data/counties";
 import { regionSlugs } from "../src/data/regions";
 import { topicSlugs } from "../src/data/topics";
 
+import { canonicalOrigin, staticPaths } from "../src/lib/page-metadata";
+
 /**
  * Writes public/sitemap.xml from the same route data the router uses, so the
  * sitemap cannot drift from the pages that actually exist. Runs on `prebuild`.
  */
-
-const canonicalOrigin = "https://texasbusiness.news";
-
-const staticPaths = [
-  "/",
-  "/counties",
-  "/places",
-  "/txse",
-  "/mission",
-  "/advertise",
-  "/partners",
-  "/contact",
-  "/terms",
-  "/privacy",
-  "/methodology",
-  "/advertising-standards",
-  "/accessibility",
-];
-
 const paths = [
   ...staticPaths,
   ...texasPlaces.map(place => `/county/${place.county.slug}/city/${place.slug}`),

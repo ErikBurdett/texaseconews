@@ -218,5 +218,5 @@ export function getTopicBySlug(slug?: string) {
 }
 
 export function isTopicSlug(slug: string): slug is TopicSlug {
-  return slug in topicCatalog;
+  return Object.hasOwn(topicCatalog, slug);
 }

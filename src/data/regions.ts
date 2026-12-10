@@ -70,7 +70,7 @@ export function getRegionBySlug(slug?: string) {
 }
 
 export function isRegionSlug(slug: string): slug is RegionSlug {
-  return slug in regionCatalog;
+  return Object.hasOwn(regionCatalog, slug);
 }
 
 export function countiesForRegion(slug?: RegionSlug) {

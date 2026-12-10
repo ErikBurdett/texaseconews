@@ -10,10 +10,11 @@ import { countySearchText, getCountyBySlug, normalizeCountySearch, texasCounties
 import { placeSlug, texasPlaces } from "./data/places";
 import { countyPlaces } from "./data/county-places";
 import { getRegionBySlug, regionCatalog, regionSlugs, type RegionSlug } from "./data/regions";
-import { featuredTopicSlugs, getTopicBySlug, isTopicSlug, topicCatalog, type TopicSlug } from "./data/topics";
+import { featuredTopicSlugs, getTopicBySlug, isTopicSlug, topicCatalog, topicSlugs, type TopicSlug } from "./data/topics";
 import { fetchCountySources, fetchHomePage, type CountySourceDirectory, type FeedResponse, type HomePageQuery, type HomePageResponse, type NewsItem } from "./lib/news-api";
 
-const siteName = "TexasBusiness.News";
+import { canonicalOrigin, pageMetadata, siteName } from "./lib/page-metadata";
+
 /**
  * The legal entity that operates the site. Named in the Terms, the Privacy
  * Statement, and every advertising disclosure so a reader, an advertiser, or a
@@ -21,14 +22,6 @@ const siteName = "TexasBusiness.News";
  */
 const siteOperator = "Texas Business News, LLC";
 const legalEffectiveDate = "September 3, 2026";
-/**
- * The one address this site is published at.
- *
- * The same build serves four domains on both apex and www. Every page declares
- * a canonical URL on this origin so search engines and anyone asking "which
- * domain does my placement run on" get a single answer.
- */
-const canonicalOrigin = "https://texasbusiness.news";
 const mission =
   "Howdy. TexasBusiness.News gathers positive business news and opportunity signals from across the Lone Star State so citizens, builders, employers, investors, visitors, and future Texans can see where momentum is forming. We focus on growth, jobs, small business, innovation, data centers, AI advancement, infrastructure, workforce pathways, and local wins that help people make the most of opportunity close to home.";
 
@@ -49,10 +42,15 @@ function App() {
 }
 
 function AppContent() {
-  useCanonicalUrl();
+  const { pathname } = useLocation();
+  usePageMetadata();
 
   return (
     <>
+      {pathname === "/" && <script type="application/ld+json">{JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebSite",
+        name: "Texas Business News", alternateName: siteName, url: canonicalOrigin + "/",
+      })}</script>}
       <SiteHeader />
       <TickerStack />
       <Routes>
@@ -85,7 +83,7 @@ function AppContent() {
 }
 
 function HomePage({ initialCounty, initialRegion, topicSlug }: { initialCounty?: TexasCounty; initialRegion?: RegionSlug; topicSlug?: TopicSlug }) {
-  const [selectedSlugs, setSelectedSlugs] = useStoredCountySelection();
+  const [selectedSlugs, setSelectedSlugs] = useStoredCountySelection(initialCounty?.slug, initialRegion);
   const [selectedRegionSlugs, setSelectedRegionSlugs] = useState<RegionSlug[]>(() => (initialRegion ? [initialRegion] : []));
   const [selectedTopicSlugs, setSelectedTopicSlugs] = useState<TopicSlug[]>(() => (topicSlug ? [topicSlug] : []));
   const selectedCounties = useMemo(() => selectedSlugs.map(getCountyBySlug).filter(Boolean) as TexasCounty[], [selectedSlugs]);
@@ -110,7 +108,6 @@ function HomePage({ initialCounty, initialRegion, topicSlug }: { initialCounty?:
   const isLoading = pageNews.loading;
   const hasError = Boolean(pageNews.error);
 
-  usePageTitle(selectedTopicSlugs.length || selectedRegionSlugs.length ? `${scopeLabel} ${industryLabel || "News"}` : "Positive Texas Business News");
   useEffect(() => {
     setVisibleCountyCount(initialVisibleStories);
     setVisibleStatewideCount(initialVisibleStories);
@@ -135,7 +132,7 @@ function HomePage({ initialCounty, initialRegion, topicSlug }: { initialCounty?:
         <div className="hero-copy">
           <p className="eyebrow"><span className="signal-dot" /> Texas Business News</p>
           <p className="hero-howdy">Howdy Y’all<span aria-hidden="true"> ✦</span></p>
-          <h1>{selectedTopicSlugs.length === 1 ? `${selectedTopics[0].label} news across Texas.` : selectedRegionSlugs.length === 1 ? `${selectedRegions[0].label} growth news.` : <>Good news.<br /><em>Great Texas possibilities.</em></>}</h1>
+          <h1>{selectedTopicSlugs.length === 1 ? `${selectedTopics[0].label} news across Texas.` : selectedRegionSlugs.length === 1 ? `${selectedRegions[0].label} growth news.` : initialCounty ? `${initialCounty.displayName} business news.` : <>Good news.<br /><em>Great Texas possibilities.</em></>}</h1>
           <p>{selectedTopicSlugs.length === 1 ? selectedTopics[0].description : selectedRegionSlugs.length === 1 ? selectedRegions[0].description : "Texas: A Business Friendly State filled with Friendly People"}</p>
           <p className="hero-mission">From Your Local County &amp; Community Positive News all the way to Y’all Street and Outer-Space - we strive to bring it all to you.</p>
           <p className="hero-description">The businesses, people, and projects moving Texas forward. Discover new jobs, local investment, and opportunity in the places you care about.</p>
@@ -269,8 +266,6 @@ function CountyDirectoryPage() {
     [filtered],
   );
 
-  usePageTitle("County Directory");
-
   return (
     <Shell>
       <section className="page-hero">
@@ -295,6 +290,13 @@ function CountyDirectoryPage() {
           </article>
         ))}
       </section>
+      <section className="directory-section">
+        <h2>Browse by region or industry</h2>
+        <div className="county-link-grid">
+          {regionSlugs.map(slug => <Link className="county-link-card" key={slug} to={`/region/${slug}`}>{regionCatalog[slug].label}</Link>)}
+          {topicSlugs.map(slug => <Link className="county-link-card" key={slug} to={`/topic/${slug}`}>{topicCatalog[slug].label}</Link>)}
+        </div>
+      </section>
     </Shell>
   );
 }
@@ -318,7 +320,6 @@ function PlaceDirectoryPage() {
   const [visible, setVisible] = useState(36);
   const terms = searchTokens(query);
   const matches = texasPlaces.filter(place => (!countySlug || place.county.slug === countySlug) && terms.every(term => place.search.includes(term)));
-  usePageTitle("Texas Cities, Towns & Communities");
   return <Shell>
     <section className="page-hero">
       <p className="eyebrow">Every corner of Texas</p>
@@ -358,7 +359,6 @@ function CityNews({ county, city }: { county: TexasCounty; city: string }) {
     const timer = window.setTimeout(() => { refreshAttempts.current++; refreshTown(); }, 30_000);
     return () => window.clearTimeout(timer);
   }, [townData, townLoading, refreshTown]);
-  usePageTitle(`${city}, ${county.displayName} Business News`);
   return <Shell>
     <section className="page-hero">
       <p className="eyebrow">{county.displayName}{county.region !== "All of Texas" ? ` · ${county.region}` : ""}</p>
@@ -383,7 +383,6 @@ function CountySourcesPage() {
   const [result, setResult] = useState<{ slug: string; data?: CountySourceDirectory; error?: string }>();
   const city = county ? (countyPlaces[county.fips] ?? []).find(name => placeSlug(name) === citySlug) : undefined;
   const sourceKey = `${countySlug}/${citySlug}`;
-  usePageTitle(`${city ? `${city}, ` : ""}${county?.displayName || "County"} Sources`);
   useEffect(() => {
     if (!county || (citySlug && !city)) return;
     const controller = new AbortController();
@@ -410,6 +409,10 @@ function CountySourcesPage() {
       <p>These sources help us find business growth, jobs, investment, and public projects. Each story must pass our positive business news and location checks.</p>
       <p><Link to={`/county/${county.slug}`}>Read {county.displayName} news</Link> · <Link to="/counties">Browse all counties</Link></p>
       <TownSearch county={county} sources />
+      {!city && <details>
+        <summary>Browse all communities in {county.displayName}</summary>
+        <ul>{(countyPlaces[county.fips] ?? []).map(name => <li key={name}><Link to={`/county/${county.slug}/city/${placeSlug(name)}`}>{name}</Link></li>)}</ul>
+      </details>}
       {city ? <p><Link className="button primary" to={`/county/${county.slug}/city/${placeSlug(city)}`}>Read {city} news ↗</Link></p> : null}
       {city ? <p>These are county-serving sources for {city}; a city story must also name {city}. A listed source may cover other towns.</p> : null}
       <p>A source listing does not guarantee a recent matching story. Official county announcements are distinct from newsroom reporting.</p>
@@ -429,7 +432,6 @@ function CountySourcesPage() {
 }
 
 function MissionPage() {
-  usePageTitle("Mission");
 
   return (
     <Shell>
@@ -448,7 +450,6 @@ function MissionPage() {
 }
 
 function PartnersPage() {
-  usePageTitle("Advertiser Partners");
   return <Shell>
     <section className="page-hero partners-hero">
       <p className="eyebrow">Our advertiser partners</p>
@@ -475,7 +476,6 @@ function PartnersPage() {
 }
 
 function AdvertisePage() {
-  usePageTitle("Advertise");
 
   return (
     <Shell>
@@ -526,7 +526,6 @@ function ContactPage() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const formLoadedAt = useRef(0);
-  usePageTitle("Contact");
 
   useEffect(() => {
     formLoadedAt.current = Date.now();
@@ -599,7 +598,7 @@ function ContactPage() {
         <p>Use the contact form for sponsor questions, source suggestions, corrections, privacy requests, or general site feedback. You can also email <a href="mailto:erikaburdet@gmail.com">erikaburdet@gmail.com</a>.</p>
       </section>
       <section className="contact-panel">
-        <form className="contact-form" onSubmit={handleContactSubmit}>
+        {!import.meta.env.SSR && <form className="contact-form" onSubmit={handleContactSubmit}>
           <label>
             <span>Name</span>
             <input autoComplete="name" maxLength={120} name="name" placeholder="Your name" required type="text" />
@@ -624,7 +623,7 @@ function ContactPage() {
             {status === "submitting" ? "Sending..." : "Send to erikaburdet@gmail.com"}
           </button>
           {statusMessage ? <p className={`form-status ${status}`}>{statusMessage}</p> : null}
-        </form>
+        </form>}
         <InfoCard title="Contact Policy" body="TexasBusiness.News does not list phone numbers or street addresses on the site. Contact forms and erikaburdet@gmail.com are the official contact paths." />
       </section>
     </Shell>
@@ -650,7 +649,6 @@ function recordContactSubmission() {
 }
 
 function TermsPage() {
-  usePageTitle("Terms of Service");
 
   return (
     <Shell>
@@ -715,7 +713,6 @@ function TermsPage() {
 }
 
 function PrivacyPage() {
-  usePageTitle("Privacy Statement");
 
   return (
     <Shell>
@@ -783,7 +780,6 @@ function PrivacyPage() {
 }
 
 function MethodologyPage() {
-  usePageTitle("Editorial and Source Methodology");
 
   return (
     <Shell>
@@ -820,7 +816,6 @@ function MethodologyPage() {
 }
 
 function AdvertisingStandardsPage() {
-  usePageTitle("Advertising Standards");
 
   return (
     <Shell>
@@ -871,7 +866,6 @@ function AdvertisingStandardsPage() {
 }
 
 function AccessibilityPage() {
-  usePageTitle("Accessibility Statement");
 
   return (
     <Shell>
@@ -905,7 +899,6 @@ function AccessibilityPage() {
 }
 
 function NotFoundPage({ title = "Page not found", body = "The page you requested does not exist yet. Try the live feed or county directory." }: { title?: string; body?: string }) {
-  usePageTitle(title);
 
   return (
     <Shell>
@@ -1346,7 +1339,6 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function TexasExchangePage() {
-  usePageTitle("Texas Stock Exchange");
   const news = usePageNews({ counties: [], regions: [], topics: ["tx-stock-exchange"], limit: pageApiLimit });
   const [visible, setVisible] = useState(initialVisibleStories);
   const listings = [
@@ -1620,8 +1612,10 @@ function dedupeById(items: readonly NewsItem[]) {
   return items.filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
 }
 
-function useStoredCountySelection() {
+function useStoredCountySelection(initialCounty?: string, initialRegion?: string) {
   const [slugs, setSlugs] = useState<string[]>(() => {
+    if (initialCounty) return [initialCounty];
+    if (initialRegion || typeof window === "undefined") return [];
     try {
       const parsed = JSON.parse(
         window.localStorage.getItem(curatedStorageKey) || "[]",
@@ -1649,26 +1643,29 @@ function useStoredCountySelection() {
   return [slugs, update] as const;
 }
 
-/** Keeps a single <link rel="canonical"> in sync with the active route. */
-function useCanonicalUrl() {
+function usePageMetadata() {
   const { pathname } = useLocation();
-
   useEffect(() => {
-    const href = new URL(pathname, canonicalOrigin).toString().replace(/\/$/, "") || canonicalOrigin;
-    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement("link");
+    const page = pageMetadata(pathname);
+    document.title = page?.title ?? `Page not found | ${siteName}`;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = page?.description ?? "Find Texas business news by county, region or industry.";
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (page) {
+      const link = canonical ?? document.createElement("link");
       link.rel = "canonical";
-      document.head.appendChild(link);
+      link.href = page.canonical;
+      if (!canonical) document.head.appendChild(link);
+      robots?.remove();
+    } else {
+      canonical?.remove();
+      const meta = robots ?? document.createElement("meta");
+      meta.name = "robots";
+      meta.content = "noindex";
+      if (!robots) document.head.appendChild(meta);
     }
-    link.href = pathname === "/" ? `${canonicalOrigin}/` : href;
   }, [pathname]);
-}
-
-function usePageTitle(title: string) {
-  useEffect(() => {
-    document.title = `${title} | ${siteName}`;
-  }, [title]);
 }
 
 export default App;

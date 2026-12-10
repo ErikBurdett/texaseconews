@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "generate:sitemap": "tsx scripts/generate-sitemap.ts",
     "prebuild": "npm run generate:sitemap",
-    "report:pdf": "node compliance-report/build-pdf.mjs"
+    "report:pdf": "node compliance-report/build-pdf.mjs",
+    "postbuild": "vite build --ssr scripts/prerender.tsx --outDir node_modules/.tmp/prerender && node node_modules/.tmp/prerender/prerender.js"
   },
   "dependencies": {
     "@nickgraffis/us-counties": "latest",

@@ -1,12 +1,17 @@
 [
   {
-    "source": "</^\\/(?:counties|places|txse|mission|advertise|partners|contact|terms|privacy|methodology|advertising-standards|accessibility|(?:topic|industry)\\/[a-z-]+|region\\/[a-z-]+(?:\\/industry\\/[a-z-]+)?|county\\/[a-z-]+(?:\\/sources|\\/topic\\/[a-z-]+|\\/city\\/[a-z0-9-]+(?:\\/sources)?)?)\\/?$/>",
-    "target": "/index.html",
+    "source": "/industry/<topic>",
+    "target": "/topic/<topic>",
+    "status": "301"
+  },
+  {
+    "source": "</^\\/(?:region\\/[a-z-]+\\/industry\\/[a-z-]+|county\\/[a-z-]+\\/(?:topic\\/[a-z-]+|city\\/[a-z0-9-]+\\/sources))\\/?$/>",
+    "target": "/filters.html",
     "status": "200"
   },
   {
     "source": "/<*>",
-    "target": "/index.html",
-    "status": "404-200"
+    "target": "/404.html",
+    "status": "404"
   }
 ]
