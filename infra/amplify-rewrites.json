@@ -1,5 +1,40 @@
 [
   {
+    "source": "https://www.texasbusiness.news",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://txbusiness.news",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://www.txbusiness.news",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://txeconews.com",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://www.txeconews.com",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://txeconews.net",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
+    "source": "https://www.txeconews.net",
+    "target": "https://texasbusiness.news",
+    "status": "301"
+  },
+  {
     "source": "/industry/<topic>",
     "target": "/topic/<topic>",
     "status": "301"
