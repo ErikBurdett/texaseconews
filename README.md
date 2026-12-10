@@ -163,8 +163,8 @@ frontend:
 
 The production build renders each sitemap URL as HTML with its page title,
 description, canonical URL, headings and links. Amplify serves those files at
-clean URLs. The rules in `infra/amplify-rewrites.json` handle the legacy
-industry paths, interactive filter routes and missing pages. Deploy the built
+clean URLs. The rules in `infra/amplify-rewrites.json` redirect alternate
+domains and legacy industry paths, and serve interactive filter routes. Deploy the built
 files before applying rule changes. Apply only `--custom-rules file://infra/amplify-rewrites.json` with
 `aws amplify update-app --app-id d3ovdx20nkkza2 --profile dharma --region us-west-2`.
 See [AWS rewrite documentation](https://docs.aws.amazon.com/amplify/latest/userguide/redirect-rewrite-examples.html).

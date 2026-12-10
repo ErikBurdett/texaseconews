@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
@@ -28,6 +28,15 @@ function writePage(path: string, output: string) {
 
 // Unsitemapped filter routes get their canonical URL once React resolves the selection.
 writeFileSync("dist/filters.html", template);
-for (const path of paths) writePage(path, path === "/" ? "dist/index.html" : join("dist", `${path}.html`));
+for (const path of paths) {
+  const output = path === "/" ? "dist/index.html" : join("dist", `${path}.html`);
+  writePage(path, output);
+  // Amplify resolves /page and /page/ to different files.
+  if (path !== "/") {
+    const directory = join("dist", path);
+    mkdirSync(directory, { recursive: true });
+    copyFileSync(output, join(directory, "index.html"));
+  }
+}
 writePage("/404", "dist/404.html");
 console.log(`Rendered ${paths.length} sitemap pages and the 404 page.`);
