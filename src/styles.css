@@ -1540,6 +1540,15 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .footer-links a:hover { text-decoration: underline; text-underline-offset: .3em; }
 .footer-note { display: flex; flex-wrap: wrap; gap: .4rem .6rem; font-size: .65rem; color: #aabbd6; }
 .footer-rights { margin-left: auto; }
+/* Google Analytics notice: a footer row that collapses to a preferences button. */
+.analytics-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: #dce4f5; font-size: .75rem; }
+.analytics-choice p { flex: 1 1 32ch; }
+.analytics-choice-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.analytics-choice button { min-height: 40px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: white; font: inherit; font-weight: 600; cursor: pointer; }
+.analytics-choice button:hover { background: #1c3561; border-color: #8ca7d2; }
+.analytics-choice .analytics-preferences { min-height: 24px; padding: 0; border: 0; background: none; color: #dce4f5; font-weight: 400; }
+.analytics-choice .analytics-preferences:hover { background: none; text-decoration: underline; text-underline-offset: .3em; }
+@media print { .analytics-choice { display: none; } }
 .mobile-menu-button { display: none; }
 
 /* A static network mark connects the masthead to the Texas illustration. */

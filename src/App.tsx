@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-rout
 import { ads } from "./data/ads";
 import { trackAdEvent } from "./lib/ads";
 import { AdSlot, SponsorBadge } from "./components/AdSlot";
+import { AnalyticsNotice } from "./components/AnalyticsNotice";
 import { CountyCombobox } from "./components/CountyCombobox";
 import { TexasMap } from "./components/TexasMap";
 import { CryptoTicker } from "./components/CryptoTicker";
@@ -719,7 +720,7 @@ function PrivacyPage() {
       <section className="page-hero legal-page">
         <p className="eyebrow">Privacy statement</p>
         <h1>Privacy-first by design.</h1>
-        <p>Effective October 29, 2026. This statement explains the limited data used by {siteName}, operated by {siteOperator}, the vendors involved, your choices, and how to make a privacy request.</p>
+        <p>Effective December 11, 2026. This statement explains the limited data used by {siteName}, operated by {siteOperator}, the vendors involved, your choices, and how to make a privacy request.</p>
       </section>
       <section className="legal-document">
         <LegalSection title="1. Scope and operator contact">
@@ -732,6 +733,7 @@ function PrivacyPage() {
           <ul>
             <li>Selected county slugs are stored under <code>texasbusiness-news:selected-counties</code> until you clear them or browser storage.</li>
             <li>The time of your last contact-form submission is stored under <code>texasbusiness-news:contact-last-sent</code> to rate-limit the form. It holds a timestamp only, never message content.</li>
+            <li>Your Google Analytics choice, if you make one, is stored under <code>texasbusiness-news:analytics</code> as “allow” or “decline.”</li>
             <li>During an eligible API outage, normalized RSS fallback metadata may be cached under keys beginning <code>texaseconews:rss-fallback:v3:</code>. Entries expire after 45 minutes and are removed when next checked.</li>
             <li>Region and industry choices otherwise remain in React page state.</li>
           </ul>
@@ -743,8 +745,9 @@ function PrivacyPage() {
           <p>Visible sponsor impressions and sponsor-link clicks create limited events containing event type, campaign ID, sponsor name, and placement slot in the current page’s in-memory <code>dataLayer</code>. County, region, account, cross-site identifier, and sensitive data are not included. These custom sponsor events are not forwarded to Google Analytics, and the in-memory events end with the page session.</p>
         </LegalSection>
         <LegalSection title="Website analytics">
-          <p>We use Google Analytics to understand page visits, navigation, and engagement. Google receives page and referrer URLs, browser and device details, network request information, and cookie-based identifiers used to distinguish visits and sessions. Analytics cookies may remain between visits; retention follows our Google Analytics property settings. We do not send contact-form message content, email addresses, or names as analytics parameters.</p>
-          <p>Google Signals and advertising personalization signals are disabled in our tag configuration. Custom sponsor impression and click events described above remain in page memory; standard Analytics measurements may separately include outbound-link clicks. You can block the Google Analytics script with browser privacy controls or use <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google’s Analytics opt-out browser add-on</a>. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+          <p>We use Google Analytics to count visits and understand navigation and engagement, with advertising features turned off. It runs by default unless you turn it off. Google receives page and referrer URLs, browser and device details, network request information, and cookie-based identifiers used to distinguish visits and sessions. Analytics cookies may remain between visits; retention follows our Google Analytics property settings. We do not send contact-form message content, email addresses, or names as analytics parameters.</p>
+          <p>Google Signals and advertising personalization signals are disabled in our tag configuration, and Google’s advertising storage, ad user data, and ad personalization consent settings are denied. Custom sponsor impression and click events described above remain in page memory; standard Analytics measurements may separately include outbound-link clicks. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+          <p>You can turn analytics off, or back on, at any time from the analytics notice at the bottom of each page: choose “Turn off analytics,” or “Analytics preferences” to reopen the notice after you have made a choice. Turning it off stops Google Analytics at once and removes its cookies, and your choice is saved in your browser. If your browser sends a Global Privacy Control signal, Google Analytics never runs. If your browser is set to a European time zone, Google Analytics runs only if you choose “Allow analytics.” You can also block the Google Analytics script with browser privacy controls or use <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google’s Analytics opt-out browser add-on</a>.</p>
         </LegalSection>
         <LegalSection title="6. Market ticker widgets">
           <p>The selected market ticker loads a widget from TradingView for stocks or LiveCoinWatch for crypto. Because its script runs in your browser, that vendor receives your IP address, browser and device details, and page-request information, and may use cookies, local storage, or similar technologies under its own privacy policy rather than this one. {siteName} does not receive or store what it collects.</p>
@@ -757,7 +760,7 @@ function PrivacyPage() {
           <p>We use information to deliver requested pages, remember choices, route contact messages, secure and debug the service, prevent abuse, understand site usage, measure sponsor placement within the page, comply with law, and handle corrections or rights requests. Depending on the activity and applicable law, processing is based on providing the requested service, legitimate operational interests, or legal obligations.</p>
         </LegalSection>
         <LegalSection title="9. Disclosure and sale">
-          <p>Information may be processed by AWS Amplify, Google Analytics, the news API operator and market-widget vendors, and may be disclosed when legally required or in a business transfer subject to appropriate protections. {siteName} does not currently sell personal data, share it for cross-context behavioral advertising, or use it for targeted advertising as those terms are commonly defined. Current sponsor placement is contextual.</p>
+          <p>Information may be processed by AWS Amplify, Google Analytics (visit counts, unless you turn it off), the news API operator and market-widget vendors, and may be disclosed when legally required or in a business transfer subject to appropriate protections. {siteName} does not currently sell personal data, share it for cross-context behavioral advertising, or use it for targeted advertising as those terms are commonly defined. Current sponsor placement is contextual.</p>
         </LegalSection>
         <LegalSection title="10. Retention and security">
           <p>Browser preferences remain until cleared or changed. RSS fallback cache entries expire after 45 minutes. Page-memory ad events end when the page session ends. Contact messages and infrastructure logs are retained only as reasonably needed for the request, security, records, and legal obligations under operator and vendor settings. We use reasonable safeguards, but no internet system is completely secure.</p>
@@ -1334,6 +1337,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <Link to="/contact">Contact</Link>
         </nav>
         <p className="footer-note">Texas Business News, LLC <span aria-hidden="true">·</span> 254 counties. One connected Texas. <span className="footer-rights">Headlines and factual metadata. Read the full story at its original source.</span></p>
+        <AnalyticsNotice />
       </footer>
     </>;
 }

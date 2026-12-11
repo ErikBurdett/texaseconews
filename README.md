@@ -81,9 +81,16 @@ the exact function origin to Amplify's live CSP as well as `amplify.yml`.
 
 Production builds initialize Google tag `G-1B4J1YS4JK` from
 `src/lib/analytics.ts`. The tag loads asynchronously, once per document, and is
-absent from the Vite development server. Google Signals and advertising
-personalization signals are disabled. Custom sponsor `dataLayer` events remain
-page-local and are not forwarded through `gtag('event', ...)`.
+absent from the Vite development server. It runs by default, with a notice in
+the footer (`src/components/AnalyticsNotice.tsx`): "OK" and "Turn off analytics",
+then an "Analytics preferences" button that reopens the choice. Turning it off
+sets `ga-disable-G-1B4J1YS4JK`, denies `analytics_storage` and deletes the `_ga`
+cookies at once; the choice is saved under `texasbusiness-news:analytics`. The
+tag never loads when the browser sends Global Privacy Control, and browsers set
+to a European time zone are asked first ("Allow analytics"). Google Signals and
+advertising personalization signals are disabled, and `ad_storage`,
+`ad_user_data` and `ad_personalization` are denied. Custom sponsor `dataLayer`
+events remain page-local and are not forwarded through `gtag('event', ...)`.
 
 Page views use GA4's enhanced history measurement; keep **Page changes based on
 browser history events** enabled in the web stream. Do not add a second React
@@ -107,7 +114,10 @@ CHROMIUM_PATH=/usr/bin/chromium node scripts/check-analytics.mjs https://texasbu
 ```
 
 The checker runs the real Google script but intercepts collection requests so
-QA does not populate Analytics reports. Google Analytics Realtime/DebugView and
+QA does not populate Analytics reports. It also checks the notice: one page view
+per load and route change, "Turn off analytics" (cookies removed, nothing sent
+afterwards), "OK", a European time zone, Global Privacy Control and a saved
+decline, with a clean console. Google Analytics Realtime/DebugView and
 property retention settings require access to the Google account separately.
 
 ### Commands

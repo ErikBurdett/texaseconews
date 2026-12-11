@@ -5,6 +5,7 @@ import { initializeAnalytics } from "./lib/analytics";
 import App from "./App";
 import "./styles.css";
 
+// Development builds never load Google Analytics or show its notice.
 if (import.meta.env.PROD) initializeAnalytics();
 
 createRoot(document.getElementById("root")!).render(
